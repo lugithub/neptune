@@ -2,6 +2,7 @@
   "files": [],
   "references": [
     { "path": "packages/core" },
+    { "path": "packages/domain" },
     { "path": "packages/ui" },
     { "path": "apps/api" },
     { "path": "apps/web" }
