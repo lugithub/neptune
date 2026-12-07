@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { Effect } from 'effect';
+import { Effect, Exit } from 'effect';
 import { createOrder, CreateOrderError } from './createOrder';
 import type { Order } from './Order';
+import { orderIdGeneratorTest } from './orderIdGeneratorTest';
+import { exit, flatMap } from 'effect/Effect';
 
 describe('createOrder', () => {
   it('valid', () => {
@@ -11,13 +13,15 @@ describe('createOrder', () => {
       currency: 'USD',
     };
 
-    const order = Effect.runSync(createOrder(input));
+    const order = Effect.runSync(
+      Effect.provide(createOrder(input), orderIdGeneratorTest),
+    );
 
     expect(order.customerId).toBe('customer-456');
     expect(order.amount).toBe(99.5);
     expect(order.currency).toBe('USD');
     expect(order.status).toBe('pending');
-    expect(order.id).toBe('order-1');
+    expect(order.id).toBe('order-test-001');
   });
 
   it('invalid: amount negative', () => {
@@ -27,8 +31,10 @@ describe('createOrder', () => {
       currency: 'USD',
     };
 
-    const order = createOrder(input);
-    expect(isValid(order)).toEqual(false);
+    const order = Effect.provide(createOrder(input), orderIdGeneratorTest).pipe(
+      exit,
+    );
+    expect(invalid(order)).toEqual(true);
   });
 
   it('invalid: currency EUR', () => {
@@ -37,15 +43,13 @@ describe('createOrder', () => {
       amount: 1,
       currency: 'EUR',
     };
-    const order = createOrder(input);
-    expect(isValid(order)).toEqual(false);
+    const order = Effect.provide(createOrder(input), orderIdGeneratorTest).pipe(
+      exit,
+    );
+    expect(invalid(order)).toEqual(true);
   });
 });
 
-const isValid = (input: Effect.Effect<Order, CreateOrderError, never>) =>
-  Effect.runSync(
-    Effect.match({
-      onFailure: () => false,
-      onSuccess: () => true,
-    })(input),
-  );
+const invalid = (
+  input: Effect.Effect<Exit.Exit<Order, CreateOrderError>, never, never>,
+) => Effect.runSync(input.pipe(flatMap(a => Effect.isFailure(a))));

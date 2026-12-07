@@ -1,8 +1,8 @@
 import { Effect, Schema } from 'effect';
 import { NewOrder } from './NewOrder';
-import { catchTag, fail, map } from 'effect/Effect';
+import { catchTag, fail } from 'effect/Effect';
 import { Order } from './Order';
-import { OrderId } from './OrderId';
+import { OrderIdGenerator } from './OrderIdGenerator';
 
 const parse = (
   input: unknown,
@@ -13,21 +13,19 @@ const parse = (
 
 export const createOrder = (
   input: unknown,
-): Effect.Effect<Order, CreateOrderError, never> => {
-  return parse(input).pipe(
-    map(
-      a =>
-        ({
-          ...a,
-          id: fixedOrderId,
-          status: 'pending',
-        }) satisfies Order,
-    ),
-  );
-};
+): Effect.Effect<Order, CreateOrderError, OrderIdGenerator> =>
+  Effect.gen(function* () {
+    const newOrder = yield* parse(input);
+    const idGen = yield* OrderIdGenerator;
+    const id = yield* idGen.generate;
+
+    return {
+      ...newOrder,
+      id,
+      status: 'pending',
+    } satisfies Order;
+  });
 
 export class CreateOrderError extends Error {
   readonly _tag = 'CreateOrderError';
 }
-
-const fixedOrderId = Schema.decodeUnknownSync(OrderId)('order-1');
