@@ -27,4 +27,22 @@ describe('OrderId schema', () => {
     );
     expect(Effect.runSync(result).valid).toEqual(false);
   });
+
+  it('invalid: whitespace', () => {
+    const input: unknown = '        ';
+
+    const result = Schema.decodeUnknownEffect(OrderId)(input).pipe(
+      Effect.match({
+        onFailure: error => ({
+          valid: false,
+          error,
+        }),
+        onSuccess: order => ({
+          valid: true,
+          order,
+        }),
+      }),
+    );
+    expect(Effect.runSync(result).valid).toEqual(false);
+  });
 });

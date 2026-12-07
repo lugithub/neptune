@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Order } from './Order';
 import { Effect, Schema } from 'effect';
-import { OrderId } from './OrderId';
-// import type { OrderId } from './OrderId';
 
 describe('Order schema', () => {
   it('valid order', () => {
@@ -27,19 +25,7 @@ describe('Order schema', () => {
       status: 'pending',
     };
 
-    const result = Schema.decodeUnknownEffect(Order)(input).pipe(
-      Effect.match({
-        onFailure: error => ({
-          valid: false,
-          error,
-        }),
-        onSuccess: order => ({
-          valid: true,
-          order,
-        }),
-      }),
-    );
-    expect(Effect.runSync(result).valid).toEqual(false);
+    expect(isValid(input)).toEqual(false);
   });
 
   it('invalid order status refunded', () => {
@@ -51,18 +37,51 @@ describe('Order schema', () => {
       status: 'refunded',
     };
 
-    const result = Schema.decodeUnknownEffect(Order)(input).pipe(
-      Effect.match({
-        onFailure: error => ({
-          valid: false,
-          error,
-        }),
-        onSuccess: order => ({
-          valid: true,
-          order,
-        }),
-      }),
-    );
-    expect(Effect.runSync(result).valid).toEqual(false);
+    expect(isValid(input)).toEqual(false);
+  });
+
+  it('invalid order: currency EUR', () => {
+    const input: unknown = {
+      id: 'order-123',
+      customerId: 'customer-456',
+      amount: 10,
+      currency: 'EUR',
+      status: 'pending',
+    };
+
+    expect(isValid(input)).toEqual(false);
+  });
+
+  it('invalid order: customerId whitespace', () => {
+    const input: unknown = {
+      id: 'order-123',
+      customerId: ' ',
+      amount: 10,
+      currency: 'USD',
+      status: 'pending',
+    };
+
+    expect(isValid(input)).toEqual(false);
+  });
+
+  it('invalid order: missing customerId', () => {
+    const input: unknown = {
+      id: 'order-123',
+      amount: 10,
+      currency: 'USD',
+      status: 'pending',
+    };
+
+    expect(isValid(input)).toBe(false);
   });
 });
+
+const isValid = (input: unknown): boolean =>
+  Effect.runSync(
+    Schema.decodeUnknownEffect(Order)(input).pipe(
+      Effect.match({
+        onFailure: () => false,
+        onSuccess: () => true,
+      }),
+    ),
+  );
