@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Effect, Schema } from 'effect';
-import { OrderId } from './OrderId';
-import { CreateOrder } from './CreateOrder';
+import { NewOrder } from './NewOrder';
 
 describe('CreateOrder schema', () => {
   it('valid', () => {
@@ -11,7 +10,7 @@ describe('CreateOrder schema', () => {
       currency: 'USD',
     };
 
-    const order = Schema.decodeUnknownSync(CreateOrder)(input);
+    const order = Schema.decodeUnknownSync(NewOrder)(input);
     expect(order).toEqual(input);
   });
 
@@ -58,7 +57,7 @@ describe('CreateOrder schema', () => {
 
 const isValid = (input: unknown): boolean =>
   Effect.runSync(
-    Schema.decodeUnknownEffect(CreateOrder)(input).pipe(
+    Schema.decodeUnknownEffect(NewOrder)(input).pipe(
       Effect.match({
         onFailure: () => false,
         onSuccess: () => true,

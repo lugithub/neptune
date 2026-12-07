@@ -11,4 +11,4 @@ export const Order = Schema.Struct({
   status: Schema.Literals(['pending', 'paid', 'cancelled']),
 });
 
-type Order = typeof Order.Type;
+export type Order = typeof Order.Type;
