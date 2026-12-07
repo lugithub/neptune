@@ -1,9 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Effect, Exit } from 'effect';
-import { createOrder, CreateOrderError } from './createOrder';
+import {
+  createOrder,
+  CreateOrderError,
+  OrderAmountTooLowError,
+} from './createOrder';
 import type { Order } from './Order';
-import { orderIdGeneratorTest } from './orderIdGeneratorTest';
-import { exit, flatMap } from 'effect/Effect';
+import {
+  orderIdGeneratorTest,
+  orderIdGeneratorTest2,
+} from './orderIdGeneratorTest';
+import { catchTag, exit, flatMap, succeed } from 'effect/Effect';
 
 describe('createOrder', () => {
   it('valid', () => {
@@ -40,7 +47,7 @@ describe('createOrder', () => {
   it('invalid: currency EUR', () => {
     const input: unknown = {
       customerId: 'customer-456',
-      amount: 1,
+      amount: 100,
       currency: 'EUR',
     };
     const order = Effect.provide(createOrder(input), orderIdGeneratorTest).pipe(
@@ -48,8 +55,29 @@ describe('createOrder', () => {
     );
     expect(invalid(order)).toEqual(true);
   });
+
+  it.only('invalid: amount low', () => {
+    const input: unknown = {
+      customerId: 'customer-456',
+      amount: 9.99,
+      currency: 'USD',
+    };
+
+    const spy = vi.fn();
+    const order = Effect.provide(
+      createOrder(input),
+      orderIdGeneratorTest2(spy),
+    ).pipe(catchTag('OrderAmountTooLowError', succeed));
+
+    expect(Effect.runSync(order)).toBeInstanceOf(OrderAmountTooLowError);
+    expect(spy).not.toHaveBeenCalled();
+  });
 });
 
 const invalid = (
-  input: Effect.Effect<Exit.Exit<Order, CreateOrderError>, never, never>,
-) => Effect.runSync(input.pipe(flatMap(a => Effect.isFailure(a))));
+  input: Effect.Effect<
+    Exit.Exit<Order, CreateOrderError | OrderAmountTooLowError>,
+    never,
+    never
+  >,
+) => Exit.isFailure(Effect.runSync(input));

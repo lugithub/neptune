@@ -13,9 +13,21 @@ const parse = (
 
 export const createOrder = (
   input: unknown,
-): Effect.Effect<Order, CreateOrderError, OrderIdGenerator> =>
+): Effect.Effect<
+  Order,
+  CreateOrderError | OrderAmountTooLowError,
+  OrderIdGenerator
+> =>
   Effect.gen(function* () {
     const newOrder = yield* parse(input);
+
+    if (newOrder.amount < 10)
+      yield* fail(
+        new OrderAmountTooLowError(
+          `Order amount must be at least 10. Received: ${newOrder.amount}`,
+        ),
+      );
+
     const idGen = yield* OrderIdGenerator;
     const id = yield* idGen.generate;
 
@@ -28,4 +40,7 @@ export const createOrder = (
 
 export class CreateOrderError extends Error {
   readonly _tag = 'CreateOrderError';
+}
+export class OrderAmountTooLowError extends Error {
+  readonly _tag = 'OrderAmountTooLowError';
 }
