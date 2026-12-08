@@ -8,7 +8,9 @@ const parse = (
   input: unknown,
 ): Effect.Effect<NewOrder, CreateOrderError, never> =>
   Schema.decodeUnknownEffect(NewOrder)(input).pipe(
-    catchTag('SchemaError', () => fail(new CreateOrderError())),
+    catchTag('SchemaError', () =>
+      fail(new CreateOrderError(`Order invalid: ${JSON.stringify(input)}`)),
+    ),
   );
 
 export const createOrder = (
@@ -19,6 +21,7 @@ export const createOrder = (
   OrderIdGenerator
 > =>
   Effect.gen(function* () {
+    throw new Error('ggg');
     const newOrder = yield* parse(input);
 
     if (newOrder.amount < 10)

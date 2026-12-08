@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@neptune/core": "workspace:*",
+    "@neptune/domain": "workspace:*",
+    "@neptune/infrastructure": "workspace:*",
     "effect": "^4.2.0",
     "express": "^5.3.0"
   },

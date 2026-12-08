@@ -1,9 +1,9 @@
 {
-  "extends": "./tsconfig.base.json",
   "files": [],
   "references": [
     { "path": "packages/core" },
     { "path": "packages/domain" },
+    { "path": "packages/infrastructure" },
     { "path": "packages/ui" },
     { "path": "apps/api" },
     { "path": "apps/web" }
