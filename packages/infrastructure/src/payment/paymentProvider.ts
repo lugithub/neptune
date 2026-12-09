@@ -1,4 +1,4 @@
-import { Effect, pipe, Schedule } from 'effect';
+import { Console, Effect, pipe, Schedule } from 'effect';
 
 export const charge = (amount: number): void => {
   if (amount < 0) {
@@ -12,8 +12,9 @@ export const charge = (amount: number): void => {
   });
 };
 
-export const payment = (amount: number) =>
-  pipe(
+export const payment = (amount: number) => {
+  let count = 0;
+  return pipe(
     Effect.try({
       try: () => charge(amount),
       catch: (e: unknown) =>
@@ -22,12 +23,19 @@ export const payment = (amount: number) =>
           : new UnknownPaymentError({ cause: e }),
     }),
 
+    Effect.tapError(e =>
+      e._tag === 'PaymentProviderError' && count > 0
+        ? Console.log(`Payment failed. Retrying ${count}`)
+        : Effect.void,
+    ),
+    Effect.tapError(() => Effect.sync(() => ++count)),
+
     Effect.retry({
       schedule: pipe(Schedule.spaced('1 seconds'), Schedule.upTo({ times: 3 })),
-
       while: e => e._tag === 'PaymentProviderError',
     }),
   );
+};
 
 export class PaymentProviderError extends Error {
   readonly _tag = 'PaymentProviderError';

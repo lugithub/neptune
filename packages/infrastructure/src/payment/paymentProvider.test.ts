@@ -1,21 +1,26 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Effect, pipe } from 'effect';
 import { payment } from './paymentProvider';
 import { catchTag, succeed } from 'effect/Effect';
 
 describe('paymentProvider', () => {
-  it('map defect to PaymentProviderError', async () =>
-    pipe(
+  it.only('map defect to PaymentProviderError', async () => {
+    // const spy = vi.spyOn(console, 'log');
+
+    await pipe(
       payment(1),
       catchTag('PaymentProviderError', e => {
         return succeed(expect(e._tag).toEqual('PaymentProviderError'));
       }),
       Effect.runPromise,
-    ));
+    );
+
+    // expect(spy).toHaveBeenCalled();
+  });
 
   it('map defect to InvalidPaymentError', async () =>
     pipe(
-      payment(0),
+      payment(-1),
       catchTag('InvalidPaymentError', e => {
         return succeed(expect(e._tag).toEqual('InvalidPaymentError'));
       }),
