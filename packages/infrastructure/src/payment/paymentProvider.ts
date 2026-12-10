@@ -1,6 +1,9 @@
 import { Console, Effect, pipe, Schedule } from 'effect';
 
-export const charge = (amount: number): void => {
+export const charge = (count: number) => (amount: number) => {
+  if (count === 3) {
+    return 'payment-confirmed';
+  }
   if (amount < 0) {
     throw new InvalidPaymentError({
       cause: new Error('Amount cannot be negative'),
@@ -16,7 +19,7 @@ export const payment = (amount: number) => {
   let count = 0;
   return pipe(
     Effect.try({
-      try: () => charge(amount),
+      try: () => charge(count)(amount),
       catch: (e: unknown) =>
         e instanceof InvalidPaymentError || e instanceof PaymentProviderError
           ? e
