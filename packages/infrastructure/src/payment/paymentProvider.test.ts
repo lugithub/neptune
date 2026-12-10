@@ -10,11 +10,11 @@ describe('paymentProvider', () => {
     await pipe(
       payment(1),
       match({
-        onFailure:() =>
-        Effect.sync(() => {
-          throw 'expect to fail';
-        }),
-        onSuccess:
+        onFailure: () =>
+          Effect.sync(() => {
+            throw 'expect to fail';
+          }),
+        onSuccess: a => succeed(expect(a).toEqual('payment-confirmed1')),
       }),
       // tap(() =>
       //   Effect.sync(() => {
@@ -24,7 +24,7 @@ describe('paymentProvider', () => {
       // catchTag('PaymentProviderError', e => {
       //   return succeed(expect(e._tag).toEqual('PaymentProviderError'));
       // }),
-      Effect.runPromise,
+      Effect.runPromise
     );
 
     // expect(spy).toHaveBeenCalled();
@@ -37,6 +37,6 @@ describe('paymentProvider', () => {
       catchTag('InvalidPaymentError', e => {
         return succeed(expect(e._tag).toEqual('InvalidPaymentError'));
       }),
-      Effect.runPromise,
+      Effect.runPromise
     ));
 });
