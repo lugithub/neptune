@@ -3,6 +3,8 @@ import { NewOrder } from './NewOrder';
 import { catchTag, fail } from 'effect/Effect';
 import { Order } from './Order';
 import { OrderIdGenerator } from './OrderIdGenerator';
+import { consoleJson } from 'effect/Logger';
+import { Console } from 'effect/Console';
 
 const parse = (
   input: unknown,
@@ -21,7 +23,7 @@ export const createOrder = (
   OrderIdGenerator
 > =>
   Effect.gen(function* () {
-    throw new Error('ggg');
+    // throw new Error('ggg');
     const newOrder = yield* parse(input);
 
     if (newOrder.amount < 10)

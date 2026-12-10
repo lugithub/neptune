@@ -4,8 +4,11 @@ import { OrderId } from './OrderId';
 import { OrderIdGenerator } from './OrderIdGenerator';
 import { succeed, sync, tap } from 'effect/Effect';
 
+let counter = 0;
 export const orderIdGeneratorTest = Layer.succeed(OrderIdGenerator, {
-  generate: succeed(Schema.decodeUnknownSync(OrderId)('order-test-001')),
+  generate: sync(() =>
+    Schema.decodeUnknownSync(OrderId)(`order-test-00${++counter}`),
+  ),
 });
 
 export const orderIdGeneratorTest2 = (f: () => void) =>
