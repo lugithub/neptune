@@ -3,8 +3,10 @@ import { Schema } from 'effect';
 export * from './order/OrderId';
 export * from './order/OrderIdGenerator';
 export * from './order/Order';
-export * from './order/createOrder';
 export * from './order/OrderRepo';
+
+export * from './order/createOrder';
+export * from './order/orderIdGeneratorTest';
 
 /** Branded id for a User. */
 export const UserId = Schema.String.pipe(Schema.brand('UserId'));

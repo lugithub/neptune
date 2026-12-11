@@ -1,6 +1,5 @@
 import { orderRepoTest } from './orderRepoTest';
-import { orderIdGeneratorTest } from './../../../domain/src/order/orderIdGeneratorTest';
-import { createOrder, OrderId, OrderRepo } from '@neptune/domain';
+import { createOrder, OrderId, OrderRepo, orderIdGeneratorTest } from '@neptune/domain';
 import { Effect, Layer, pipe, Schema } from 'effect';
 import { describe, expect, it, vi } from 'vitest';
 import { runSync, match } from 'effect/Effect';
@@ -22,7 +21,7 @@ describe('orderRepoTest', () => {
         const a = yield* repo.findById(order.id);
         return a;
       }),
-      Layer.merge(orderIdGeneratorTest, orderRepoTest),
+      Layer.merge(orderIdGeneratorTest, orderRepoTest)
     );
     pipe(test, runSync, a =>
       expect(a).toEqual({
@@ -31,7 +30,7 @@ describe('orderRepoTest', () => {
         customerId: 'customer-456',
         id: 'order-test-001',
         status: 'pending',
-      }),
+      })
     );
   });
 
@@ -49,9 +48,9 @@ describe('orderRepoTest', () => {
           onSuccess: () => {
             throw new Error('unexpected');
           },
-        }),
+        })
       ),
-      Layer.merge(orderIdGeneratorTest, orderRepoTest),
+      Layer.merge(orderIdGeneratorTest, orderRepoTest)
     );
     pipe(test, runSync);
   });
@@ -75,7 +74,7 @@ describe('orderRepoTest', () => {
         const b = yield* repo.findById(order2.id);
         return [a, b];
       }),
-      layer,
+      layer
     );
     pipe(test, runSync, a => expect(a[0]?.id).not.toEqual(a[1]?.id));
   });
