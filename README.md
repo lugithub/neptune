@@ -30,3 +30,17 @@ pnpm typecheck   # typecheck every workspace
 - Express ^5.3.0
 - Vite ^8.4.1
 - pnpm 12 (see packageManager in package.json)
+
+## Db scripts
+
+CREATE TABLE orders (
+id VARCHAR(100) PRIMARY KEY,
+customer_id VARCHAR(100) NOT NULL,
+amount NUMERIC(12, 2) NOT NULL,
+currency VARCHAR(3) NOT NULL,
+status VARCHAR(20) NOT NULL,
+created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+delete from orders;
+select \* from orders;

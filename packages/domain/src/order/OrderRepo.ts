@@ -3,9 +3,11 @@ import { type Order } from './Order';
 import type { OrderId } from './OrderId';
 import { Service } from 'effect/Context';
 
-interface IOrderRepo {
+export interface IOrderRepo {
   readonly insert: (order: Order) => Effect.Effect<void, OrderRepoError>;
-  readonly findById: (id: OrderId) => Effect.Effect<Order, OrderRepoError | OrderNotFoundError>;
+  readonly findById: (
+    id: OrderId,
+  ) => Effect.Effect<Order, OrderRepoError | OrderNotFoundError>;
 }
 
 export class OrderRepo extends Service<OrderRepo, IOrderRepo>()('OrderRepo') {}
