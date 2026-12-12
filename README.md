@@ -16,6 +16,7 @@ packages/
 ## Getting started
 
 ```sh
+pnpm clean
 pnpm install
 pnpm dev         # run all apps in parallel
 pnpm build       # build every workspace, dependencies first
