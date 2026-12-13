@@ -10,6 +10,7 @@ describe('Order schema', () => {
       amount: 99.5,
       currency: 'USD',
       status: 'pending',
+      items: [],
     };
 
     const order = Schema.decodeUnknownSync(Order)(input);

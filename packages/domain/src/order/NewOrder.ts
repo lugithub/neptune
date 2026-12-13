@@ -1,10 +1,10 @@
 import { Schema } from 'effect';
 import { CustomerId } from './CustomerId';
-import { PositiveAmount } from './PositiveAmount';
+import { PositiveNumber } from './PositiveNumber';
 
 export const NewOrder = Schema.Struct({
   customerId: CustomerId,
-  amount: PositiveAmount,
+  amount: PositiveNumber,
   currency: Schema.Literal('USD'),
 });
 

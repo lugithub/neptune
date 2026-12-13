@@ -3,17 +3,8 @@ import { NewOrder } from './NewOrder';
 import { catchTag, fail } from 'effect/Effect';
 import { Order } from './Order';
 import { OrderIdGenerator } from './OrderIdGenerator';
-import { consoleJson } from 'effect/Logger';
-import { Console } from 'effect/Console';
-
-const parse = (
-  input: unknown,
-): Effect.Effect<NewOrder, CreateOrderError, never> =>
-  Schema.decodeUnknownEffect(NewOrder)(input).pipe(
-    catchTag('SchemaError', () =>
-      fail(new CreateOrderError(`Order invalid: ${JSON.stringify(input)}`)),
-    ),
-  );
+import type { SchemaError } from 'effect/Schema';
+import { flow } from 'effect/Function';
 
 export const createOrder = (
   input: unknown,
@@ -23,7 +14,6 @@ export const createOrder = (
   OrderIdGenerator
 > =>
   Effect.gen(function* () {
-    // throw new Error('ggg');
     const newOrder = yield* parse(input);
 
     if (newOrder.amount < 10)
@@ -40,12 +30,28 @@ export const createOrder = (
       ...newOrder,
       id,
       status: 'pending',
+      items: [],
     } satisfies Order;
   });
 
 export class CreateOrderError extends Error {
   readonly _tag = 'CreateOrderError';
+
+  constructor(options?: ErrorOptions) {
+    super('Invalid order input', options);
+  }
 }
+
 export class OrderAmountTooLowError extends Error {
   readonly _tag = 'OrderAmountTooLowError';
 }
+
+const parse = (
+  input: unknown,
+): Effect.Effect<NewOrder, CreateOrderError, never> =>
+  Schema.decodeUnknownEffect(NewOrder)(input).pipe(
+    catchTag('SchemaError', flow(toCreateOrderError, fail)),
+  );
+
+const toCreateOrderError = (cause: SchemaError) =>
+  new CreateOrderError({ cause });
