@@ -34,6 +34,7 @@ pnpm typecheck   # typecheck every workspace
 
 ## Db scripts
 
+```
 CREATE TABLE orders (
 id VARCHAR(100) PRIMARY KEY,
 customer_id VARCHAR(100) NOT NULL,
@@ -45,3 +46,14 @@ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 
 delete from orders;
 select \* from orders;
+```
+
+```
+CREATE TABLE order_items (
+  id          VARCHAR(100) PRIMARY KEY,
+  order_id    VARCHAR(100) NOT NULL REFERENCES orders(id),
+  product_id  VARCHAR(100) NOT NULL,
+  quantity    NUMERIC(12, 2) NOT NULL,
+  unit_price  NUMERIC(12, 2) NOT NULL
+);
+```

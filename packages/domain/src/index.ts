@@ -3,6 +3,7 @@ import { Schema } from 'effect';
 export * from './order/OrderId';
 export * from './order/OrderIdGenerator';
 export * from './order/Order';
+export * from './order/OrderItem';
 export * from './order/OrderRepo';
 
 export * from './order/createOrder';
@@ -13,9 +14,9 @@ export const UserId = Schema.String.pipe(Schema.brand('UserId'));
 export type UserId = typeof UserId.Type;
 
 /** Branded, pattern-checked email address. */
-export const Email = Schema.String.check(Schema.isPattern(/^[^@\s]+@[^@\s]+\.[^@\s]+$/)).pipe(
-  Schema.brand('Email')
-);
+export const Email = Schema.String.check(
+  Schema.isPattern(/^[^@\s]+@[^@\s]+\.[^@\s]+$/),
+).pipe(Schema.brand('Email'));
 export type Email = typeof Email.Type;
 
 export class User extends Schema.Class<User>('User')({
