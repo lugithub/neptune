@@ -121,7 +121,12 @@ const makePostgresOrderRepo = Effect.gen(function* () {
               : Effect.succeed(order),
           ),
         )
-        .pipe(Effect.flatMap(order => Schema.decodeUnknownEffect(Order)(order)))
+
+        .pipe(
+          Effect.flatMap(order => {
+            return Schema.decodeUnknownEffect(Order)(order);
+          }),
+        )
         .pipe(
           Effect.catchTag('SchemaError', e =>
             fail(
@@ -186,9 +191,6 @@ const makePostgresOrderRepo = Effect.gen(function* () {
 });
 // set amount = ${a.amount + sumAll(items.map(i => i.quantity * i.unitPrice))}
 
-export const postgresOrderRepoLive = Layer.effect(
-  OrderRepo,
-  makePostgresOrderRepo,
-);
+const postgresOrderRepoLive = Layer.effect(OrderRepo, makePostgresOrderRepo);
 
 export const orderRepoLive = Layer.provide(postgresOrderRepoLive, databaseLive);

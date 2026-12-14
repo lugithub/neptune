@@ -1,9 +1,11 @@
 import {
   Order,
   OrderId,
+  OrderItem,
   OrderNotFoundError,
   OrderRepo,
   OrderRepoError,
+  PositiveNumber,
 } from '@neptune/domain';
 import { Effect, Layer } from 'effect';
 import { fail, succeed } from 'effect/Effect';
@@ -21,9 +23,17 @@ export const orderRepoTest = Layer.succeed(OrderRepo, {
 
   findById: (id): Effect.Effect<Order, OrderRepoError | OrderNotFoundError> => {
     const a = store.get(id);
-    if (a === void 0) return fail(new OrderNotFoundError(id));
+    if (a === void 0)
+      return fail(new OrderNotFoundError(void 0, { cause: id }));
     else {
       return succeed(a);
     }
   },
+
+  addItems: (
+    orderId: OrderId,
+    items: OrderItem[],
+    newTotalAmount: PositiveNumber,
+  ): Effect.Effect<void, OrderRepoError | OrderNotFoundError> =>
+    fail(new OrderNotFoundError()),
 });

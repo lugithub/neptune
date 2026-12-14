@@ -5,6 +5,7 @@ export * from './order/OrderIdGenerator';
 export * from './order/Order';
 export * from './order/OrderItem';
 export * from './order/OrderRepo';
+export * from './order/PositiveNumber';
 
 export * from './order/createOrder';
 export * from './order/orderIdGeneratorTest';
