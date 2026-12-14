@@ -18,11 +18,13 @@ const toOrderRepoError2 = (cause: unknown) =>
     ? cause
     : new OrderRepoError(
         cause instanceof Error ? cause.message : 'Database operation failed',
+        { cause },
       );
 
 const toOrderRepoError = (cause: unknown) =>
   new OrderRepoError(
     cause instanceof Error ? cause.message : 'Database operation failed',
+    { cause },
   );
 
 const toOrder = (row: postgres.Row): Order => ({
@@ -191,6 +193,9 @@ const makePostgresOrderRepo = Effect.gen(function* () {
 });
 // set amount = ${a.amount + sumAll(items.map(i => i.quantity * i.unitPrice))}
 
-const postgresOrderRepoLive = Layer.effect(OrderRepo, makePostgresOrderRepo);
+export const postgresOrderRepoLive = Layer.effect(
+  OrderRepo,
+  makePostgresOrderRepo,
+);
 
 export const orderRepoLive = Layer.provide(postgresOrderRepoLive, databaseLive);
