@@ -15,7 +15,7 @@ import { orderIdGeneratorLive } from './orderIdGeneratorLive';
 import { databaseFailing } from '../database/databaseConnectionFailure';
 
 describe('orderRepoLive', () => {
-  it('addItems', async () => {
+  it.only('addItems', async () => {
     const order = await runPromise(
       insertAddItemsFind({
         customerId: 'customer-456',
@@ -78,7 +78,7 @@ describe('orderRepoLive', () => {
     expect(orderInDb.items.length).toBe(0);
   });
 
-  it.only('addItemsWithDbUnableToConnect', async () => {
+  it('addItemsWithDbUnableToConnect', async () => {
     await runPromise(
       pipe(
         addItemsWithDbUnableToConnect({
@@ -103,26 +103,22 @@ const insertAddItemsFind = (input: unknown) =>
     const order = yield* createOrder(input);
     yield* orderRepo.insert(order);
 
-    yield* orderRepo.addItems(
-      order.id,
-      [
-        Schema.decodeUnknownSync(OrderItem)({
-          id: 'order item 4',
-          orderId: order.id,
-          productId: 'product 1',
-          quantity: 1,
-          unitPrice: 0.99,
-        }),
-        Schema.decodeUnknownSync(OrderItem)({
-          id: 'order item 5',
-          orderId: order.id,
-          productId: 'product 2',
-          quantity: 1,
-          unitPrice: 0.99,
-        }),
-      ],
-      35,
-    );
+    yield* orderRepo.addItems(order.id, [
+      Schema.decodeUnknownSync(OrderItem)({
+        id: 'order item 6',
+        orderId: order.id,
+        productId: 'product 1',
+        quantity: 2,
+        unitPrice: 5,
+      }),
+      Schema.decodeUnknownSync(OrderItem)({
+        id: 'order item 7',
+        orderId: order.id,
+        productId: 'product 2',
+        quantity: 1,
+        unitPrice: 5,
+      }),
+    ]);
 
     const data = yield* orderRepo.findById(order.id);
     return data;
@@ -133,26 +129,22 @@ const orderNotFound = (input: unknown) =>
     const orderRepo = yield* OrderRepo;
     const order = yield* createOrder(input);
 
-    yield* orderRepo.addItems(
-      order.id,
-      [
-        Schema.decodeUnknownSync(OrderItem)({
-          id: 'order item 4',
-          orderId: order.id,
-          productId: 'product 1',
-          quantity: 1,
-          unitPrice: 0.99,
-        }),
-        Schema.decodeUnknownSync(OrderItem)({
-          id: 'order item 5',
-          orderId: order.id,
-          productId: 'product 2',
-          quantity: 1,
-          unitPrice: 0.99,
-        }),
-      ],
-      35,
-    );
+    yield* orderRepo.addItems(order.id, [
+      Schema.decodeUnknownSync(OrderItem)({
+        id: 'order item 4',
+        orderId: order.id,
+        productId: 'product 1',
+        quantity: 1,
+        unitPrice: 0.99,
+      }),
+      Schema.decodeUnknownSync(OrderItem)({
+        id: 'order item 5',
+        orderId: order.id,
+        productId: 'product 2',
+        quantity: 1,
+        unitPrice: 0.99,
+      }),
+    ]);
   }).pipe(provide(Layer.merge(orderIdGeneratorLive, orderRepoLive)));
 
 const insert = (input: unknown) =>
@@ -167,26 +159,22 @@ const rollbackAfterFailAddItems = (orderId: OrderId) =>
   gen(function* () {
     const orderRepo = yield* OrderRepo;
 
-    yield* orderRepo.addItems(
-      orderId,
-      [
-        Schema.decodeUnknownSync(OrderItem)({
-          id: 'order item 6',
-          orderId: orderId,
-          productId: 'product 1',
-          quantity: 1,
-          unitPrice: 0.99,
-        }),
-        Schema.decodeUnknownSync(OrderItem)({
-          id: 'order item 6',
-          orderId: orderId,
-          productId: 'product 2',
-          quantity: 1,
-          unitPrice: 0.99,
-        }),
-      ],
-      35,
-    );
+    yield* orderRepo.addItems(orderId, [
+      Schema.decodeUnknownSync(OrderItem)({
+        id: 'order item 6',
+        orderId: orderId,
+        productId: 'product 1',
+        quantity: 1,
+        unitPrice: 0.99,
+      }),
+      Schema.decodeUnknownSync(OrderItem)({
+        id: 'order item 6',
+        orderId: orderId,
+        productId: 'product 2',
+        quantity: 1,
+        unitPrice: 0.99,
+      }),
+    ]);
   }).pipe(provide(Layer.merge(orderIdGeneratorLive, orderRepoLive)));
 
 const findById = (orderId: OrderId) =>
@@ -201,19 +189,15 @@ const addItemsWithDbUnableToConnect = (input: unknown) =>
     const orderRepo = yield* OrderRepo;
     const order = yield* createOrder(input);
 
-    yield* orderRepo.addItems(
-      order.id,
-      [
-        Schema.decodeUnknownSync(OrderItem)({
-          id: 'order item 4',
-          orderId: order.id,
-          productId: 'product 1',
-          quantity: 1,
-          unitPrice: 0.99,
-        }),
-      ],
-      35,
-    );
+    yield* orderRepo.addItems(order.id, [
+      Schema.decodeUnknownSync(OrderItem)({
+        id: 'order item 4',
+        orderId: order.id,
+        productId: 'product 1',
+        quantity: 1,
+        unitPrice: 0.99,
+      }),
+    ]);
   }).pipe(
     provide(
       Layer.merge(

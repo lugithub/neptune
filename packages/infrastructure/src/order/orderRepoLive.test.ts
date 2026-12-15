@@ -34,27 +34,21 @@ const testProgram3 = (input: unknown) =>
     const orderRepo = yield* OrderRepo;
 
     const orderId: OrderId = Schema.decodeUnknownSync(OrderId)(input);
-    const newTotalAmount: PositiveNumber =
-      Schema.decodeUnknownSync(PositiveNumber)(0.99);
 
-    const order = yield* orderRepo.addItems(
-      orderId,
-      [
-        Schema.decodeUnknownSync(OrderItem)({
-          id: 'order item 1',
-          orderId,
-          productId: 'product 1',
-          quantity: 1,
-          unitPrice: 0.99,
-        }),
-      ],
-      newTotalAmount,
-    );
+    const order = yield* orderRepo.addItems(orderId, [
+      Schema.decodeUnknownSync(OrderItem)({
+        id: 'order item 1',
+        orderId,
+        productId: 'product 1',
+        quantity: 1,
+        unitPrice: 0.99,
+      }),
+    ]);
     return order;
   }).pipe(Effect.provide(orderRepoLive));
 
 describe('orderRepoLive', () => {
-  it('insert and find', async () => {
+  it.only('insert and find', async () => {
     const order = await Effect.runPromise(
       testProgram({
         customerId: 'customer-456',
@@ -113,7 +107,7 @@ describe('orderRepoLive', () => {
     );
   });
 
-  it.only('EUR and return OrderRepoError', async () => {
+  it('EUR and return OrderRepoError', async () => {
     await Effect.runPromise(
       testProgram2('ab2922b4-6ac1-4b94-ac3b-e1d9d02d76a2')
         .pipe(

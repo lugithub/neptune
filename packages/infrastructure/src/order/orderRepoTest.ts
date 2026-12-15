@@ -33,7 +33,6 @@ export const orderRepoTest = Layer.succeed(OrderRepo, {
   addItems: (
     orderId: OrderId,
     items: OrderItem[],
-    newTotalAmount: PositiveNumber,
   ): Effect.Effect<void, OrderRepoError | OrderNotFoundError> =>
     fail(new OrderNotFoundError()),
 });

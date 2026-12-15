@@ -140,58 +140,59 @@ const makePostgresOrderRepo = Effect.gen(function* () {
         );
     },
 
-    addItems: (orderId, items, newTotalAmount) =>
+    addItems: (orderId, items) =>
       Effect.tryPromise({
         try: () =>
           db.sql.begin(async tx => {
-            // 1. Verify the order exists
-            const a = (
+            // 1. Lock the order and retrieve its current amount
+            const existingOrder = (
               await tx`
-                SELECT
-                  id,
-                  customer_id,
-                  amount,
-                  currency,
-                  status
-                FROM orders
-                WHERE id = ${orderId}
-                FOR UPDATE
-                `
+            SELECT id, amount
+            FROM orders
+            WHERE id = ${orderId}
+            FOR UPDATE
+          `
             )[0];
-            if (a === void 0) throw new OrderNotFoundError();
 
-            // 2. Insert each order item
-            for (const i of items) {
-              await tx`
-                INSERT INTO order_items (
-                  id,
-                  order_id,
-                  product_id,
-                  quantity,
-                  unit_price
-                )
-                VALUES (
-                  ${i.id},
-                  ${orderId},
-                  ${i.productId},
-                  ${i.quantity},
-                  ${i.unitPrice}
-                )
-                `;
+            if (existingOrder === void 0) {
+              throw new OrderNotFoundError();
             }
 
-            // 3. Update orders.amount
+            // 2. Calculate the new total
+            const addedAmount = items.reduce(
+              (total, item) => total + item.quantity * item.unitPrice,
+              0,
+            );
+
+            const newTotalAmount = Number(existingOrder.amount) + addedAmount;
+
+            // 3. Insert the items
+            for (const item of items) {
+              await tx`
+            INSERT INTO order_items (
+              id, order_id, product_id, quantity, unit_price
+            )
+            VALUES (
+              ${item.id},
+              ${orderId},
+              ${item.productId},
+              ${item.quantity},
+              ${item.unitPrice}
+            )
+          `;
+            }
+
+            // 4. Update the order amount
             await tx`
-              update orders
-              set amount = ${Number(newTotalAmount)}
-              where id=${orderId}
-            `;
+          UPDATE orders
+          SET amount = ${newTotalAmount}
+          WHERE id = ${orderId}
+        `;
           }),
         catch: toOrderRepoError2,
       }),
   } satisfies IOrderRepo;
 });
-// set amount = ${a.amount + sumAll(items.map(i => i.quantity * i.unitPrice))}
 
 export const postgresOrderRepoLive = Layer.effect(
   OrderRepo,

@@ -3,7 +3,6 @@ import { type Order } from './Order';
 import type { OrderId } from './OrderId';
 import { Service } from 'effect/Context';
 import type { OrderItem } from './OrderItem';
-import type { PositiveNumber } from './PositiveNumber';
 
 export interface IOrderRepo {
   readonly insert: (order: Order) => Effect.Effect<void, OrderRepoError>;
@@ -14,7 +13,6 @@ export interface IOrderRepo {
   readonly addItems: (
     orderId: OrderId,
     items: OrderItem[],
-    newTotalAmount: PositiveNumber,
   ) => Effect.Effect<void, OrderRepoError | OrderNotFoundError>;
 }
 
