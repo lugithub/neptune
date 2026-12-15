@@ -1,11 +1,85 @@
+import {
+  succeed,
+  runPromise,
+  provide,
+  catchTag,
+  gen,
+  flatMap,
+  fail,
+} from 'effect/Effect';
 import { describe, expect, it } from 'vitest';
-import { createOrder, OrderRepo, OrderItem } from '@neptune/domain';
-import { Effect, Layer, Schema } from 'effect';
+import { createOrder, OrderRepo, OrderItem, OrderId } from '@neptune/domain';
+import { Layer, Schema, pipe } from 'effect';
 import { orderRepoLive } from './orderRepoLive';
 import { orderIdGeneratorLive } from './orderIdGeneratorLive';
 
+describe('orderRepoLive', () => {
+  it('addItems', async () => {
+    const order = await runPromise(
+      insertAddItemsFind({
+        customerId: 'customer-456',
+        amount: 20,
+        currency: 'USD',
+      }),
+    );
+
+    expect(order.amount).toBe(35);
+    expect(order.items.length).toBe(2);
+    expect(order.items[0].productId).toBe('product 1');
+    expect(order.items[1].productId).toBe('product 2');
+  });
+
+  it('addItemsToNotFoundOrder', async () => {
+    return await runPromise(
+      pipe(
+        orderNotFound({
+          customerId: 'customer-456',
+          amount: 20,
+          currency: 'USD',
+        }),
+        flatMap(() => fail(new Error('expect OrderNotFoundError'))),
+        catchTag('OrderNotFoundError', e => {
+          expect(e._tag).toEqual('OrderNotFoundError');
+          expect(e.message).toEqual('Order Not Found Error');
+
+          return succeed('done');
+        }),
+      ),
+    );
+  });
+
+  it('rollbackAfterFailAddItems', async () => {
+    const order = await runPromise(
+      insert({
+        customerId: 'customer-456',
+        amount: 20,
+        currency: 'USD',
+      }),
+    );
+
+    await runPromise(
+      pipe(
+        rollbackAfterFailAddItems(order.id),
+        flatMap(() => fail(new Error('expect rollback'))),
+        catchTag('OrderRepoError', e => {
+          expect(e._tag).toEqual('OrderRepoError');
+          expect(e.message).toContain(
+            'duplicate key value violates unique constraint',
+          );
+
+          return succeed('done');
+        }),
+      ),
+    );
+
+    const orderInDb = await runPromise(findById(order.id));
+    expect(orderInDb.amount).toBe(20);
+    expect(orderInDb.items.length).toBe(0);
+  });
+});
+
 const insertAddItemsFind = (input: unknown) =>
-  Effect.gen(function* () {
+  gen(function* () {
     const orderRepo = yield* OrderRepo;
     const order = yield* createOrder(input);
     yield* orderRepo.insert(order);
@@ -33,21 +107,72 @@ const insertAddItemsFind = (input: unknown) =>
 
     const data = yield* orderRepo.findById(order.id);
     return data;
-  }).pipe(Effect.provide(Layer.merge(orderIdGeneratorLive, orderRepoLive)));
+  }).pipe(provide(Layer.merge(orderIdGeneratorLive, orderRepoLive)));
 
-describe('orderRepoLive', () => {
-  it('addItems', async () => {
-    const order = await Effect.runPromise(
-      insertAddItemsFind({
-        customerId: 'customer-456',
-        amount: 20,
-        currency: 'USD',
-      }),
+const orderNotFound = (input: unknown) =>
+  gen(function* () {
+    const orderRepo = yield* OrderRepo;
+    const order = yield* createOrder(input);
+
+    yield* orderRepo.addItems(
+      order.id,
+      [
+        Schema.decodeUnknownSync(OrderItem)({
+          id: 'order item 4',
+          orderId: order.id,
+          productId: 'product 1',
+          quantity: 1,
+          unitPrice: 0.99,
+        }),
+        Schema.decodeUnknownSync(OrderItem)({
+          id: 'order item 5',
+          orderId: order.id,
+          productId: 'product 2',
+          quantity: 1,
+          unitPrice: 0.99,
+        }),
+      ],
+      35,
     );
+  }).pipe(provide(Layer.merge(orderIdGeneratorLive, orderRepoLive)));
 
-    expect(order.amount).toBe(35);
-    expect(order.items.length).toBe(2);
-    expect(order.items[0].productId).toBe('product 1');
-    expect(order.items[1].productId).toBe('product 2');
-  });
-});
+const insert = (input: unknown) =>
+  gen(function* () {
+    const orderRepo = yield* OrderRepo;
+    const order = yield* createOrder(input);
+    yield* orderRepo.insert(order);
+    return order;
+  }).pipe(provide(Layer.merge(orderIdGeneratorLive, orderRepoLive)));
+
+const rollbackAfterFailAddItems = (orderId: OrderId) =>
+  gen(function* () {
+    const orderRepo = yield* OrderRepo;
+
+    yield* orderRepo.addItems(
+      orderId,
+      [
+        Schema.decodeUnknownSync(OrderItem)({
+          id: 'order item 6',
+          orderId: orderId,
+          productId: 'product 1',
+          quantity: 1,
+          unitPrice: 0.99,
+        }),
+        Schema.decodeUnknownSync(OrderItem)({
+          id: 'order item 6',
+          orderId: orderId,
+          productId: 'product 2',
+          quantity: 1,
+          unitPrice: 0.99,
+        }),
+      ],
+      35,
+    );
+  }).pipe(provide(Layer.merge(orderIdGeneratorLive, orderRepoLive)));
+
+const findById = (orderId: OrderId) =>
+  gen(function* () {
+    const orderRepo = yield* OrderRepo;
+    const data = yield* orderRepo.findById(orderId);
+    return data;
+  }).pipe(provide(orderRepoLive));
