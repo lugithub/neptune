@@ -10,8 +10,9 @@ import {
 import { describe, expect, it } from 'vitest';
 import { createOrder, OrderRepo, OrderItem, OrderId } from '@neptune/domain';
 import { Layer, Schema, pipe } from 'effect';
-import { orderRepoLive } from './orderRepoLive';
+import { orderRepoLive, postgresOrderRepoLive } from './orderRepoLive';
 import { orderIdGeneratorLive } from './orderIdGeneratorLive';
+import { databaseFailing } from '../database/databaseConnectionFailure';
 
 describe('orderRepoLive', () => {
   it('addItems', async () => {
@@ -75,6 +76,24 @@ describe('orderRepoLive', () => {
     const orderInDb = await runPromise(findById(order.id));
     expect(orderInDb.amount).toBe(20);
     expect(orderInDb.items.length).toBe(0);
+  });
+
+  it.only('addItemsWithDbUnableToConnect', async () => {
+    await runPromise(
+      pipe(
+        addItemsWithDbUnableToConnect({
+          customerId: 'customer-456',
+          amount: 20,
+          currency: 'USD',
+        }),
+        flatMap(() => fail(new Error('expect Connection refused'))),
+        catchTag('OrderRepoError', e => {
+          expect(e.cause).toBeInstanceOf(Error);
+          expect(e.message).toBe('Connection refused');
+          return succeed('done');
+        }),
+      ),
+    );
   });
 });
 
@@ -176,3 +195,30 @@ const findById = (orderId: OrderId) =>
     const data = yield* orderRepo.findById(orderId);
     return data;
   }).pipe(provide(orderRepoLive));
+
+const addItemsWithDbUnableToConnect = (input: unknown) =>
+  gen(function* () {
+    const orderRepo = yield* OrderRepo;
+    const order = yield* createOrder(input);
+
+    yield* orderRepo.addItems(
+      order.id,
+      [
+        Schema.decodeUnknownSync(OrderItem)({
+          id: 'order item 4',
+          orderId: order.id,
+          productId: 'product 1',
+          quantity: 1,
+          unitPrice: 0.99,
+        }),
+      ],
+      35,
+    );
+  }).pipe(
+    provide(
+      Layer.merge(
+        orderIdGeneratorLive,
+        Layer.provide(postgresOrderRepoLive, databaseFailing),
+      ),
+    ),
+  );
