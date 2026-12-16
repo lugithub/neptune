@@ -2,6 +2,7 @@ import { Config, Effect, Layer } from 'effect';
 import { Greeter, type Greeting } from '@neptune/core';
 
 export * from './order/orderIdGeneratorLive';
+export * from './order/orderRepoLive';
 
 // export interface AppConfig {
 //   readonly port: number

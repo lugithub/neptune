@@ -1,12 +1,16 @@
 import { Schema } from 'effect';
 
+export * from './order/DuplicateOrderItemError';
 export * from './order/OrderId';
 export * from './order/OrderIdGenerator';
 export * from './order/Order';
 export * from './order/OrderItem';
+export * from './order/OrderNotFoundError';
 export * from './order/OrderRepo';
+export * from './order/OrderRepoError';
 export * from './order/PositiveNumber';
 
+export * from './order/addOrderItem';
 export * from './order/createOrder';
 export * from './order/orderIdGeneratorTest';
 

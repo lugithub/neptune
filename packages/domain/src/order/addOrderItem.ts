@@ -3,6 +3,7 @@ import type { Order } from './Order';
 import type { OrderItem } from './OrderItem';
 import { findFirst } from 'effect/Array';
 import { Option, pipe } from 'effect';
+import { DuplicateOrderItemError } from './DuplicateOrderItemError';
 
 export const addOrderItem = (
   order: Order,
@@ -17,11 +18,3 @@ export const addOrderItem = (
     }),
   );
 };
-
-export class DuplicateOrderItemError extends Error {
-  readonly _tag = 'DuplicateOrderItemError';
-
-  constructor(options?: ErrorOptions) {
-    super('An item with this product already exists in the order', options);
-  }
-}
