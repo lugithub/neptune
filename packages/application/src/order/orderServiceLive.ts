@@ -16,7 +16,7 @@ export const orderServiceLive = Layer.effect(
     const repo = yield* OrderRepo;
 
     return {
-      addItems: (orderId: OrderId, items: OrderItem[]) =>
+      addItems: (orderId: OrderId, items: readonly OrderItem[]) =>
         Effect.gen(function* () {
           const order = yield* repo.findById(orderId);
 
@@ -32,7 +32,7 @@ export const orderServiceLive = Layer.effect(
 
 const validateOrderItems = (
   order: Order,
-  items: OrderItem[],
+  items: readonly OrderItem[],
 ): Effect.Effect<Order, DuplicateOrderItemError> => {
   return Effect.reduce(
     items,

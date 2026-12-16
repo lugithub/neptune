@@ -14,7 +14,7 @@ export interface IOrderRepo {
 
   readonly addItems: (
     orderId: OrderId,
-    items: OrderItem[],
+    items: readonly OrderItem[],
   ) => Effect.Effect<void, OrderRepoError | OrderNotFoundError>;
 }
 

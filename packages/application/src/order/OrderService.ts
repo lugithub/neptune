@@ -10,6 +10,6 @@ export class OrderService extends Service<OrderService, IOrderService>()(
 export interface IOrderService {
   readonly addItems: (
     orderId: OrderId,
-    items: OrderItem[],
+    items: readonly OrderItem[],
   ) => Effect<Order, OrderServiceError, never>;
 }
