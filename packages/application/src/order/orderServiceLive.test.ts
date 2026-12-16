@@ -30,6 +30,35 @@ describe('orderServiceLive', () => {
 
       expect(order.items.length).toBe(2);
     });
+
+    it('rejects a duplicate product', async () => {
+      const orderId = 'a00f7dfe-12de-4925-b6e5-75cfbff20eb9';
+
+      const order = await Effect.runPromise(
+        prog(orderId, [
+          {
+            id: 'order item 3',
+            orderId,
+            productId: 'product 3',
+            quantity: 1,
+            unitPrice: 0.99,
+          },
+        ]).pipe(
+          Effect.flatMap(a =>
+            Effect.fail(
+              new Error('expect DuplicateOrderItemError', { cause: a }),
+            ),
+          ),
+          Effect.catchTag('DuplicateOrderItemError', e =>
+            Effect.succeed(e.message),
+          ),
+        ),
+      );
+
+      expect(order).toBe(
+        'An item with this product already exists in the order',
+      );
+    });
   });
 });
 
