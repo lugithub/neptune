@@ -1,4 +1,4 @@
-import { OrderItem } from '@neptune/domain';
+import { DuplicateOrderItemError, OrderItem } from '@neptune/domain';
 import { Effect, Layer, Schema } from 'effect';
 import { Database } from '../database/Database';
 import {
@@ -13,13 +13,32 @@ import type postgres from 'postgres';
 import { databaseLive } from '../database/databaseLive';
 import { fail } from 'effect/Effect';
 
-const toOrderRepoError2 = (cause: unknown) =>
-  cause instanceof OrderNotFoundError
-    ? cause
-    : new OrderRepoError(
-        cause instanceof Error ? cause.message : 'Database operation failed',
-        { cause },
-      );
+const isPostgresError = (
+  cause: unknown,
+): cause is { code: string; constraint_name?: string } =>
+  typeof cause === 'object' &&
+  cause !== null &&
+  'code' in cause &&
+  typeof cause.code === 'string';
+
+const toOrderRepoError2 = (cause: unknown) => {
+  if (cause instanceof OrderNotFoundError) {
+    return cause;
+  }
+
+  if (
+    isPostgresError(cause) &&
+    cause.code === '23505' &&
+    cause.constraint_name === 'order_items_order_product_unique'
+  ) {
+    return new DuplicateOrderItemError();
+  }
+
+  return new OrderRepoError(
+    cause instanceof Error ? cause.message : 'Database operation failed',
+    { cause },
+  );
+};
 
 const toOrderRepoError = (cause: unknown) =>
   new OrderRepoError(
@@ -142,6 +161,7 @@ const makePostgresOrderRepo = Effect.gen(function* () {
 
     addItems: (orderId, items) =>
       Effect.tryPromise({
+        catch: toOrderRepoError2,
         try: () =>
           db.sql.begin(async tx => {
             // 1. Lock the order and retrieve its current amount
@@ -189,7 +209,6 @@ const makePostgresOrderRepo = Effect.gen(function* () {
           WHERE id = ${orderId}
         `;
           }),
-        catch: toOrderRepoError2,
       }),
   } satisfies IOrderRepo;
 });

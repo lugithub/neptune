@@ -1,17 +1,9 @@
-import {
-  addOrderItem,
-  DuplicateOrderItemError,
-  Order,
-  OrderId,
-  OrderItem,
-  OrderRepo,
-} from '@neptune/domain';
+import { OrderId, OrderItem, OrderRepo } from '@neptune/domain';
 import { Effect, Layer } from 'effect';
 import { OrderService } from './OrderService';
 import { orderRepoLive } from '@neptune/infrastructure';
 import { EmptyOrderItemsError } from './EmptyOrderItemsError';
-import { OrderItemOrderMismatchError } from './OrderItemOrderMismatchError';
-import { cause } from 'effect/reactivity/AsyncResult';
+import { validateOrderItems } from './validateOrderItems';
 
 export const orderServiceLive = Layer.effect(
   OrderService,
@@ -36,24 +28,3 @@ export const orderServiceLive = Layer.effect(
     };
   }),
 ).pipe(Layer.provide(orderRepoLive));
-
-const validateOrderItems = (
-  order: Order,
-  items: readonly OrderItem[],
-): Effect.Effect<
-  Order,
-  DuplicateOrderItemError | OrderItemOrderMismatchError
-> => {
-  return items.some(({ orderId }) => orderId !== order.id)
-    ? Effect.fail(
-        new OrderItemOrderMismatchError(
-          order.id,
-          items.map(({ orderId }) => orderId),
-        ),
-      )
-    : Effect.reduce(
-        items,
-        () => order,
-        (order, item) => addOrderItem(order, item),
-      );
-};

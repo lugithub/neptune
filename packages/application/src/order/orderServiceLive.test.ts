@@ -187,6 +187,46 @@ describe('orderServiceLive', () => {
 
       expect(order).toBe('Order item orderId does not match the target order');
     });
+
+    it('rejects concurrent addItems with same productId', async () => {
+      const orderId = 'a00f7dfe-12de-4925-b6e5-75cfbff20eb9';
+      const a = await Effect.runPromise(
+        Effect.all(
+          [
+            prog(orderId, [
+              {
+                id: 'order item 4',
+                orderId,
+                productId: 'product 2',
+                quantity: 1,
+                unitPrice: 0.99,
+              },
+            ]),
+            prog(orderId, [
+              {
+                id: 'order item 5',
+                orderId,
+                productId: 'product 2',
+                quantity: 1,
+                unitPrice: 0.99,
+              },
+            ]),
+          ],
+          { concurrency: 'unbounded' },
+        ).pipe(
+          Effect.flatMap(a =>
+            Effect.fail(
+              new Error('expect DuplicateOrderItemError', { cause: a }),
+            ),
+          ),
+          Effect.catchTag('DuplicateOrderItemError', e =>
+            Effect.succeed(e.message),
+          ),
+        ),
+      );
+
+      expect(a).toBe('An item with this product already exists in the order');
+    });
   });
 });
 

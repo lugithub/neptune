@@ -5,6 +5,7 @@ import { Service } from 'effect/Context';
 import type { OrderItem } from './OrderItem';
 import type { OrderRepoError } from './OrderRepoError';
 import type { OrderNotFoundError } from './OrderNotFoundError';
+import type { DuplicateOrderItemError } from './DuplicateOrderItemError';
 
 export interface IOrderRepo {
   readonly insert: (order: Order) => Effect.Effect<void, OrderRepoError>;
@@ -15,7 +16,10 @@ export interface IOrderRepo {
   readonly addItems: (
     orderId: OrderId,
     items: readonly OrderItem[],
-  ) => Effect.Effect<void, OrderRepoError | OrderNotFoundError>;
+  ) => Effect.Effect<
+    void,
+    OrderRepoError | OrderNotFoundError | DuplicateOrderItemError
+  >;
 }
 
 export class OrderRepo extends Service<OrderRepo, IOrderRepo>()('OrderRepo') {}
