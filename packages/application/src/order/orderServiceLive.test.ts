@@ -137,7 +137,7 @@ describe('orderServiceLive', () => {
       );
     });
 
-    it.only('rejects empty orderItems', async () => {
+    it('rejects empty orderItems', async () => {
       const orderId = 'a00f7dfe-12de-4925-b6e5-75cfbff20eb9';
 
       const order = await Effect.runPromise(
@@ -152,6 +152,40 @@ describe('orderServiceLive', () => {
       );
 
       expect(order).toBe('empty order items');
+    });
+
+    it('rejects items with mismatched orderId', async () => {
+      const orderId = 'a00f7dfe-12de-4925-b6e5-75cfbff20eb9';
+
+      const order = await Effect.runPromise(
+        prog(orderId, [
+          {
+            id: 'order item 3',
+            orderId,
+            productId: 'product 1',
+            quantity: 1,
+            unitPrice: 0.99,
+          },
+          {
+            id: 'order item 4',
+            orderId: orderId + '1',
+            productId: 'product 2',
+            quantity: 1,
+            unitPrice: 0.99,
+          },
+        ]).pipe(
+          Effect.flatMap(a =>
+            Effect.fail(
+              new Error('expect OrderItemOrderMismatchError', { cause: a }),
+            ),
+          ),
+          Effect.catchTag('OrderItemOrderMismatchError', e =>
+            Effect.succeed(e.message),
+          ),
+        ),
+      );
+
+      expect(order).toBe('Order item orderId does not match the target order');
     });
   });
 });
