@@ -17,3 +17,9 @@ export const orderIdGeneratorTest2 = (f: () => void) =>
       tap(() => sync(f)),
     ),
   });
+
+export const orderIdGeneratorTest3 = Layer.succeed(OrderIdGenerator, {
+  generate: succeed(
+    Schema.decodeUnknownSync(OrderId)('6bf7cfc4-1b36-4118-9b30-de1b5fd17f8b'),
+  ),
+});

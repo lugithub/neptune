@@ -2,9 +2,82 @@ import { orderServiceLive } from './orderServiceLive';
 import { OrderService } from './OrderService';
 import { Effect, Schema } from 'effect';
 import { describe, expect, it } from 'vitest';
-import { OrderId, OrderItem } from '@neptune/domain';
+import { OrderId, OrderItem, orderIdGeneratorTest3 } from '@neptune/domain';
+import { orderIdGeneratorLive } from '@neptune/infrastructure';
 
 describe('orderServiceLive', () => {
+  describe('createOrder', () => {
+    it('create an order successfully', async () => {
+      const input: unknown = {
+        customerId: 'customer-456',
+        amount: 99.5,
+        currency: 'USD',
+      };
+      const order = await Effect.runPromise(createOrder(input));
+
+      expect(order.id.length).toBeGreaterThan(0);
+      expect(order.status).toBe('pending');
+      expect(order.items.length).toBe(0);
+    });
+
+    it('rejects an order with an invalid currency', async () => {
+      const input: unknown = {
+        customerId: 'customer-456',
+        amount: 99.5,
+        currency: 'EUR',
+      };
+      const order = await Effect.runPromise(
+        createOrder(input).pipe(
+          Effect.flatMap(a =>
+            Effect.fail(new Error('expect CreateOrderError', { cause: a })),
+          ),
+          Effect.catchTag('CreateOrderError', () => Effect.succeed('done')),
+        ),
+      );
+
+      expect(order).toBe('done');
+    });
+
+    it.only('rejects an order with an existing orderId', async () => {
+      const input: unknown = {
+        customerId: 'customer-456',
+        amount: 99.5,
+        currency: 'USD',
+      };
+      const order = await Effect.runPromise(
+        createOrderWithOrderServiceTest(input).pipe(
+          Effect.flatMap(a =>
+            Effect.fail(new Error('expect CreateOrderError', { cause: a })),
+          ),
+          Effect.catchTag('OrderRepoError', e => {
+            console.log('rejects an order with an existing orderId', e);
+            return Effect.succeed('done');
+          }),
+        ),
+      );
+
+      expect(order).toBe('done');
+    });
+
+    const createOrder = (input: unknown) =>
+      Effect.gen(function* () {
+        const orderService = yield* OrderService;
+        return yield* orderService.createOrder(input);
+      }).pipe(
+        Effect.provide(orderServiceLive),
+        Effect.provide(orderIdGeneratorLive),
+      );
+
+    const createOrderWithOrderServiceTest = (input: unknown) =>
+      Effect.gen(function* () {
+        const orderService = yield* OrderService;
+        return yield* orderService.createOrder(input);
+      }).pipe(
+        Effect.provide(orderServiceLive),
+        Effect.provide(orderIdGeneratorTest3),
+      );
+  });
+
   describe('addItems', () => {
     it('adds two different products successfully', async () => {
       const orderId = 'a00f7dfe-12de-4925-b6e5-75cfbff20eb9';

@@ -1,4 +1,4 @@
-import { OrderId, OrderItem, OrderRepo } from '@neptune/domain';
+import { createOrder, OrderId, OrderItem, OrderRepo } from '@neptune/domain';
 import { Effect, Layer } from 'effect';
 import { OrderService } from './OrderService';
 import { orderRepoLive } from '@neptune/infrastructure';
@@ -11,6 +11,15 @@ export const orderServiceLive = Layer.effect(
     const repo = yield* OrderRepo;
 
     return {
+      createOrder: (input: unknown) =>
+        Effect.gen(function* () {
+          const order = yield* createOrder(input);
+
+          yield* repo.insert(order);
+
+          return yield* repo.findById(order.id);
+        }),
+
       addItems: (orderId: OrderId, items: readonly OrderItem[]) =>
         Effect.gen(function* () {
           if (items.length === 0) {
