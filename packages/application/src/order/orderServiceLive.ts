@@ -9,6 +9,7 @@ import {
 import { Effect, Layer } from 'effect';
 import { OrderService } from './OrderService';
 import { orderRepoLive } from '@neptune/infrastructure';
+import { EmptyOrderItemsError } from './EmptyOrderItemsError';
 
 export const orderServiceLive = Layer.effect(
   OrderService,
@@ -18,6 +19,10 @@ export const orderServiceLive = Layer.effect(
     return {
       addItems: (orderId: OrderId, items: readonly OrderItem[]) =>
         Effect.gen(function* () {
+          if (items.length === 0) {
+            yield* Effect.fail(new EmptyOrderItemsError());
+          }
+
           const order = yield* repo.findById(orderId);
 
           yield* validateOrderItems(order, items);

@@ -96,7 +96,7 @@ describe('orderServiceLive', () => {
       );
     });
 
-    it.only('rejects adding a product that already exists in the order', async () => {
+    it('rejects adding a product that already exists in the order', async () => {
       const orderId = 'a00f7dfe-12de-4925-b6e5-75cfbff20eb9';
 
       await Effect.runPromise(
@@ -135,6 +135,23 @@ describe('orderServiceLive', () => {
       expect(order).toBe(
         'An item with this product already exists in the order',
       );
+    });
+
+    it.only('rejects empty orderItems', async () => {
+      const orderId = 'a00f7dfe-12de-4925-b6e5-75cfbff20eb9';
+
+      const order = await Effect.runPromise(
+        prog(orderId, []).pipe(
+          Effect.flatMap(a =>
+            Effect.fail(new Error('expect EmptyOrderItemsError', { cause: a })),
+          ),
+          Effect.catchTag('EmptyOrderItemsError', e =>
+            Effect.succeed(e.message),
+          ),
+        ),
+      );
+
+      expect(order).toBe('empty order items');
     });
   });
 });
