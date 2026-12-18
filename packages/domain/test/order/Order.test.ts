@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Order } from './Order';
+import { Order } from '../../src/order/Order';
 import { Effect, Schema } from 'effect';
 
 describe('Order schema', () => {

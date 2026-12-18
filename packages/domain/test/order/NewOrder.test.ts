@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Effect, Schema } from 'effect';
-import { NewOrder } from './NewOrder';
+import { NewOrder } from '../../src/order/NewOrder';
 
 describe('CreateOrder schema', () => {
   it('valid', () => {

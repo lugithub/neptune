@@ -1,9 +1,9 @@
 import { Effect, pipe } from 'effect';
 import { describe, expect, it, vi } from 'vitest';
-import { addOrderItem } from './addOrderItem';
-import { createOrder } from './createOrder';
-import { createOrderItem } from './createOrderItem';
-import { orderIdGeneratorTest } from './orderIdGeneratorTest';
+import { addOrderItem } from '../../src/order/addOrderItem';
+import { createOrder } from '../../src/order/createOrder';
+import { createOrderItem } from '../../src/order/createOrderItem';
+import { orderIdGeneratorTest } from '../../src/order/orderIdGeneratorTest';
 import { catchTag, fail, flatMap, succeed } from 'effect/Effect';
 
 describe('addOrderItem', () => {

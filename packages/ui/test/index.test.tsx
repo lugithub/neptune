@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
-import { Button, Card } from "./index"
+import { Button, Card } from "../src/index"
 
 describe("Button", () => {
   it("renders its children", () => {

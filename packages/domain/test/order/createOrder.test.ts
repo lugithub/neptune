@@ -4,12 +4,12 @@ import {
   createOrder,
   CreateOrderError,
   OrderAmountTooLowError,
-} from './createOrder';
-import type { Order } from './Order';
+} from '../../src/order/createOrder';
+import type { Order } from '../../src/order/Order';
 import {
   orderIdGeneratorTest,
   orderIdGeneratorTest2,
-} from './orderIdGeneratorTest';
+} from '../../src/order/orderIdGeneratorTest';
 import { catchTag, exit, flatMap, succeed } from 'effect/Effect';
 
 describe('createOrder', () => {

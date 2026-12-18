@@ -1,6 +1,6 @@
 import { Schema } from "effect"
 import { describe, expect, it } from "vitest"
-import { Email, Greeting, makeGreeting, User, UserId } from "./index"
+import { Email, Greeting, makeGreeting, User, UserId } from "../src/index"
 
 describe("Greeting", () => {
   it("makeGreeting builds a greeting for the recipient", () => {

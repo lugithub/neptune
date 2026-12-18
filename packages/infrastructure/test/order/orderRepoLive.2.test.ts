@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { OrderId, OrderRepo } from '@neptune/domain';
 import { Effect, Layer, Schema, pipe } from 'effect';
-import { postgresOrderRepoLive } from './orderRepoLive';
-import { databaseFailing } from '../database/databaseConnectionFailure';
+import { postgresOrderRepoLive } from '../../src/order/orderRepoLive';
+import { databaseFailing } from '../../src/database/databaseConnectionFailure';
 import { catchTag, succeed, map } from 'effect/Effect';
 
 const orderRepoLive = Layer.provide(postgresOrderRepoLive, databaseFailing);

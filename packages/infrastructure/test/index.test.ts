@@ -1,7 +1,7 @@
 // import { ConfigProvider, Effect } from "effect"
 import { describe, expect, it, vi } from 'vitest';
 // import { greet } from "@neptune/core"
-// import { AppConfig, GreeterConsoleLive } from "./index"
+// import { AppConfig, GreeterConsoleLive } from "../src/index"
 
 // const runWithEnv = (env: Record<string, string>) =>
 //   Effect.runPromise(

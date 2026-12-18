@@ -2,8 +2,8 @@ import { runPromise, provide, gen } from 'effect/Effect';
 import { describe, expect, it } from 'vitest';
 import { createOrder, OrderRepo, OrderItem, OrderId } from '@neptune/domain';
 import { Effect, Layer, Schema, pipe } from 'effect';
-import { orderRepoLive } from './orderRepoLive';
-import { orderIdGeneratorLive } from './orderIdGeneratorLive';
+import { orderRepoLive } from '../../src/order/orderRepoLive';
+import { orderIdGeneratorLive } from '../../src/order/orderIdGeneratorLive';
 
 describe('orderRepoLive', () => {
   it('concurrent addItems', async () => {

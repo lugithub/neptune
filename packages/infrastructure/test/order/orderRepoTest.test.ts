@@ -1,4 +1,4 @@
-import { orderRepoTest } from './orderRepoTest';
+import { orderRepoTest } from '../../src/order/orderRepoTest';
 import {
   createOrder,
   OrderId,

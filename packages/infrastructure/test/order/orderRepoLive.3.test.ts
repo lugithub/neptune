@@ -10,9 +10,9 @@ import {
 import { describe, expect, it } from 'vitest';
 import { createOrder, OrderRepo, OrderItem, OrderId } from '@neptune/domain';
 import { Layer, Schema, pipe } from 'effect';
-import { orderRepoLive, postgresOrderRepoLive } from './orderRepoLive';
-import { orderIdGeneratorLive } from './orderIdGeneratorLive';
-import { databaseFailing } from '../database/databaseConnectionFailure';
+import { orderRepoLive, postgresOrderRepoLive } from '../../src/order/orderRepoLive';
+import { orderIdGeneratorLive } from '../../src/order/orderIdGeneratorLive';
+import { databaseFailing } from '../../src/database/databaseConnectionFailure';
 
 describe('orderRepoLive', () => {
   it.only('addItems', async () => {

@@ -1,5 +1,5 @@
-import { orderServiceLive } from './orderServiceLive';
-import { OrderService } from './OrderService';
+import { orderServiceLive } from '../../src/order/orderServiceLive';
+import { OrderService } from '../../src/order/OrderService';
 import { Effect, Schema } from 'effect';
 import { describe, expect, it } from 'vitest';
 import { OrderId, OrderItem, orderIdGeneratorTest3 } from '@neptune/domain';

@@ -1,6 +1,6 @@
 import { Effect, Layer } from "effect"
 import { describe, expect, it } from "vitest"
-import { greet, greetRun, Greeter, GreeterLive } from "./index"
+import { greet, greetRun, Greeter, GreeterLive } from "../src/index"
 
 describe("Greeter", () => {
   it("greets by name via greetRun", async () => {

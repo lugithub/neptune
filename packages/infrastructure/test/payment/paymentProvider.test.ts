@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Effect, pipe } from 'effect';
-import { payment } from './paymentProvider';
+import { payment } from '../../src/payment/paymentProvider';
 import { catchTag, match, succeed, tap } from 'effect/Effect';
 
 describe('paymentProvider', () => {
