@@ -9,6 +9,7 @@ import type { DuplicateOrderItemError } from './DuplicateOrderItemError';
 
 export interface IOrderRepo {
   readonly insert: (order: Order) => Effect.Effect<void, OrderRepoError>;
+
   readonly findById: (
     id: OrderId,
   ) => Effect.Effect<Order, OrderRepoError | OrderNotFoundError>;
