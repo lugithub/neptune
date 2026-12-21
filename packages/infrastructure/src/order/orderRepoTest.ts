@@ -8,7 +8,7 @@ import {
   OrderRepoError,
 } from '@neptune/domain';
 import { Array, Effect, flow, Layer, Option, pipe } from 'effect';
-import { sum, sumAll } from 'effect/Number';
+import { sumAll } from 'effect/Number';
 
 export const orderRepoTest = Layer.effect(
   OrderRepo,
@@ -52,7 +52,7 @@ export const orderRepoTest = Layer.effect(
             (
               a,
             ): Effect.Effect<
-              void,
+              Order,
               OrderRepoError | OrderNotFoundError | DuplicateOrderItemError
             > => {
               if (a === void 0)
@@ -87,11 +87,19 @@ export const orderRepoTest = Layer.effect(
                 if (d || e) {
                   return Effect.fail(new DuplicateOrderItemError(void 0));
                 } else {
-                  const newAmount = calculateNewAmount(items)(a.amount);
-                  return Effect.succeed(void 0);
+                  return Effect.succeed({
+                    ...a,
+                    items: [...a.items, ...items],
+                  });
                 }
               }
             },
+          ),
+          Effect.map(a => ({ ...a, amount: calculateNewAmount(a.items) })),
+          Effect.flatMap(a =>
+            Effect.sync(() => {
+              store.set(orderId, a);
+            }),
           ),
         ),
     };
@@ -101,5 +109,4 @@ export const orderRepoTest = Layer.effect(
 const calculateNewAmount = flow(
   Array.map((item: OrderItem) => item.quantity * item.unitPrice),
   sumAll,
-  a => sum(a),
 );

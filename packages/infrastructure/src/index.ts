@@ -3,6 +3,7 @@ import { Greeter, type Greeting } from '@neptune/core';
 
 export * from './order/orderIdGeneratorLive';
 export * from './order/orderRepoLive';
+export * from './order/orderRepoTest';
 
 // export interface AppConfig {
 //   readonly port: number

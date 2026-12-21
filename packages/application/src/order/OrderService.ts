@@ -3,6 +3,7 @@ import type {
   OrderId,
   OrderIdGenerator,
   OrderItem,
+  OrderRepo,
 } from '@neptune/domain';
 import { Service } from 'effect/Context';
 import type { Effect } from 'effect/Effect';
@@ -20,5 +21,5 @@ export interface IOrderService {
   readonly addItems: (
     orderId: OrderId,
     items: readonly OrderItem[],
-  ) => Effect<Order, OrderServiceError, never>;
+  ) => Effect<Order, OrderServiceError, OrderIdGenerator>;
 }

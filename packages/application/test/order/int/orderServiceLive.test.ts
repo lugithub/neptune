@@ -1,9 +1,9 @@
-import { orderServiceLive } from '../../src/order/orderServiceLive';
-import { OrderService } from '../../src/order/OrderService';
+import { orderServiceLive } from '../../../src/order/orderServiceLive';
+import { OrderService } from '../../../src/order/OrderService';
 import { Effect, Schema } from 'effect';
 import { describe, expect, it } from 'vitest';
 import { OrderId, OrderItem, orderIdGeneratorTest3 } from '@neptune/domain';
-import { orderIdGeneratorLive } from '@neptune/infrastructure';
+import { orderIdGeneratorLive, orderRepoLive } from '@neptune/infrastructure';
 
 describe('orderServiceLive', () => {
   describe('createOrder', () => {
@@ -38,7 +38,7 @@ describe('orderServiceLive', () => {
       expect(order).toBe('done');
     });
 
-    it.only('rejects an order with an existing orderId', async () => {
+    it('rejects an order with an existing orderId', async () => {
       const input: unknown = {
         customerId: 'customer-456',
         amount: 99.5,
@@ -50,7 +50,26 @@ describe('orderServiceLive', () => {
             Effect.fail(new Error('expect CreateOrderError', { cause: a })),
           ),
           Effect.catchTag('OrderRepoError', e => {
-            console.log('rejects an order with an existing orderId', e);
+            return Effect.succeed('done');
+          }),
+        ),
+      );
+
+      expect(order).toBe('done');
+    });
+
+    it.only('creat an order successfullyy', async () => {
+      const input: unknown = {
+        customerId: 'customer-456',
+        amount: 99.5,
+        currency: 'USD',
+      };
+      const order = await Effect.runPromise(
+        createOrderWithOrderServiceTest(input).pipe(
+          Effect.flatMap(a =>
+            Effect.fail(new Error('expect CreateOrderError', { cause: a })),
+          ),
+          Effect.catchTag('OrderRepoError', e => {
             return Effect.succeed('done');
           }),
         ),
@@ -66,6 +85,7 @@ describe('orderServiceLive', () => {
       }).pipe(
         Effect.provide(orderServiceLive),
         Effect.provide(orderIdGeneratorLive),
+        Effect.provide(orderRepoLive),
       );
 
     const createOrderWithOrderServiceTest = (input: unknown) =>
@@ -75,6 +95,7 @@ describe('orderServiceLive', () => {
       }).pipe(
         Effect.provide(orderServiceLive),
         Effect.provide(orderIdGeneratorTest3),
+        Effect.provide(orderRepoLive),
       );
   });
 
@@ -318,4 +339,8 @@ const prog = (orderIdInput: unknown, itemsInput: unknown) =>
     const orderService = yield* OrderService;
 
     return yield* orderService.addItems(orderId, items);
-  }).pipe(Effect.provide(orderServiceLive));
+  }).pipe(
+    Effect.provide(orderServiceLive),
+    Effect.provide(orderRepoLive),
+    Effect.provide(orderIdGeneratorLive),
+  );

@@ -1,7 +1,6 @@
 import { createOrder, OrderId, OrderItem, OrderRepo } from '@neptune/domain';
 import { Effect, Layer } from 'effect';
 import { OrderService } from './OrderService';
-import { orderRepoLive } from '@neptune/infrastructure';
 import { EmptyOrderItemsError } from './EmptyOrderItemsError';
 import { validateOrderItems } from './validateOrderItems';
 
@@ -9,7 +8,7 @@ export const orderServiceLive = Layer.effect(
   OrderService,
   Effect.gen(function* () {
     const repo = yield* OrderRepo;
-
+    console.log('construct orderServiceLive');
     return {
       createOrder: (input: unknown) =>
         Effect.gen(function* () {
@@ -36,4 +35,4 @@ export const orderServiceLive = Layer.effect(
         }),
     };
   }),
-).pipe(Layer.provide(orderRepoLive));
+);
