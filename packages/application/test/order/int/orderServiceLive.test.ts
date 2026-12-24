@@ -58,7 +58,7 @@ describe('orderServiceLive', () => {
       expect(order).toBe('done');
     });
 
-    it.only('creat an order successfullyy', async () => {
+    it('creat an order successfullyy', async () => {
       const input: unknown = {
         customerId: 'customer-456',
         amount: 99.5,
@@ -99,8 +99,8 @@ describe('orderServiceLive', () => {
       );
   });
 
-  describe('addItems', () => {
-    it('adds two different products successfully', async () => {
+  describe.only('addItems', () => {
+    it.only('adds two different products successfully', async () => {
       const orderId = 'a00f7dfe-12de-4925-b6e5-75cfbff20eb9';
 
       const order = await Effect.runPromise(

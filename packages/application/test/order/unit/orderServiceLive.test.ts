@@ -47,7 +47,10 @@ describe('orderServiceLive', () => {
   describe('addItems', () => {
     it('adds two different products successfully', async () => {
       const runtime = ManagedRuntime.make(
-        Layer.provide(orderServiceLive, orderRepoTest),
+        Layer.provide(
+          orderServiceLive,
+          Layer.merge(orderRepoTest, orderIdGeneratorTest3),
+        ),
       );
 
       const input: unknown = {

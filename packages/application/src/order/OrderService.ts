@@ -14,12 +14,10 @@ export class OrderService extends Service<OrderService, IOrderService>()(
 ) {}
 
 export interface IOrderService {
-  readonly createOrder: (
-    input: unknown,
-  ) => Effect<Order, OrderServiceError, OrderIdGenerator>;
+  readonly createOrder: (input: unknown) => Effect<Order, OrderServiceError>;
 
   readonly addItems: (
     orderId: OrderId,
     items: readonly OrderItem[],
-  ) => Effect<Order, OrderServiceError, OrderIdGenerator>;
+  ) => Effect<Order, OrderServiceError>;
 }
