@@ -1,12 +1,7 @@
 import express, { type Express } from 'express';
+import { applicationRuntime } from '@neptune/bootstrap';
+import { OrderService } from '@neptune/application';
 import { greetRun } from '@neptune/core';
-import {
-  createOrder,
-  CreateOrderError,
-  Order,
-  OrderAmountTooLowError,
-} from '@neptune/domain';
-import { orderIdGeneratorLive } from '@neptune/infrastructure';
 import { Effect } from 'effect';
 import { match } from 'effect/Effect';
 import { pipe } from 'effect/Function';
@@ -24,14 +19,19 @@ app.get('/greet/:name', async (req, res) => {
 });
 
 app.post('/order', async (req, res) => {
-  const program = createOrder(req.body).pipe(
-    match({
-      onFailure: toHttpError,
+  applicationRuntime
+    .runPromise(
+      Effect.gen(function* () {
+        const orderService = yield* OrderService;
+        return yield* orderService.createOrder(req.body);
+      }).pipe(
+        match({
+          onFailure: toHttpError,
 
-      onSuccess: a => ({ status: 201, body: a }),
-    }),
-  );
-  Effect.runPromise(Effect.provide(program, orderIdGeneratorLive))
+          onSuccess: a => ({ status: 201, body: a }),
+        }),
+      ),
+    )
     .then(r => res.status(r.status).json(r.body))
     .catch(e => pipe(e, toHttpError, r => res.status(r.status).json(r.body)));
 });

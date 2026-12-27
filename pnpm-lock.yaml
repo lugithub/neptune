@@ -191,6 +191,12 @@ importers:
 
   apps/api:
     dependencies:
+      '@neptune/application':
+        specifier: workspace:*
+        version: link:../../packages/application
+      '@neptune/bootstrap':
+        specifier: workspace:*
+        version: link:../../packages/bootstrap
       '@neptune/core':
         specifier: workspace:*
         version: link:../../packages/core

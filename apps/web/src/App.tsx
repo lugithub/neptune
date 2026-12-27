@@ -17,7 +17,7 @@ export function App() {
     const input = {
       customerId: 'customer-456',
       amount: 99.5,
-      currency: 'USD1',
+      currency: 'USD',
     };
     const res = await fetch('/api/order', {
       method: 'POST',
