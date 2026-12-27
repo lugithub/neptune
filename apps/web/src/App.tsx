@@ -19,6 +19,7 @@ export function App() {
       amount: 99.5,
       currency: 'USD1',
     };
+
     const res = await fetch('/api/order', {
       method: 'POST',
       headers: {
@@ -26,8 +27,12 @@ export function App() {
       },
       body: JSON.stringify(input),
     });
-    const data = (await res.json()) as Order;
-    setOrder(data);
+    if (res.status < 400) {
+      const data = (await res.json()) as Order;
+      setOrder(data);
+    } else {
+      console.error(res);
+    }
   };
 
   return (

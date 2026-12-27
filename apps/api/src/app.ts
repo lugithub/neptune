@@ -19,15 +19,11 @@ app.get('/greet/:name', async (req, res) => {
 });
 
 app.post('/order', async (req, res, next) => {
-  try {
-    const order = await applicationRuntime.runPromise(
-      Effect.gen(function* () {
-        const orderService = yield* OrderService;
-        return yield* orderService.createOrder(req.body);
-      }),
-    );
-    res.status(201).json(order);
-  } catch (error) {
-    next(error);
-  }
+  const order = await applicationRuntime.runPromise(
+    Effect.gen(function* () {
+      const orderService = yield* OrderService;
+      return yield* orderService.createOrder(req.body);
+    }),
+  );
+  res.status(201).json(order);
 });
