@@ -5,6 +5,8 @@
     { "path": "packages/domain" },
     { "path": "packages/infrastructure" },
     { "path": "packages/ui" },
+    { "path": "packages/application" },
+    { "path": "packages/bootstrap" },
     { "path": "apps/api" },
     { "path": "apps/web" },
     { "path": "apps/job" }

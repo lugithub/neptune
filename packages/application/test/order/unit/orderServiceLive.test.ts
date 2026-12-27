@@ -63,6 +63,7 @@ describe('orderServiceLive', () => {
         ]),
       );
 
+      await runtime.dispose();
       expect(order.items.length).toBe(2);
     });
   });
