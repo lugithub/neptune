@@ -1,15 +1,29 @@
 import { app } from './app';
 import { shutdown } from '@neptune/bootstrap';
 
-const port = Number(process.env.PORT ?? 3001000);
+const port = Number(process.env.PORT ?? 3001);
 
 const server = app.listen(port, () => {
   console.log(`@neptune/api listening on http://localhost:${port}`);
 });
 
-server.on('error', error => {
+let serverStarted = false;
+server.on('listening', () => {
+  serverStarted = true;
+});
+
+server.on('error', async error => {
   console.error('HTTP server error:', error);
-  process.exitCode = 1;
+
+  if (!serverStarted) {
+    process.exitCode = 1;
+
+    try {
+      await disposeRuntime();
+    } catch (shutdownError) {
+      console.error('Effect runtime shutdown failed:', shutdownError);
+    }
+  }
 });
 
 let shuttingDown = false;
@@ -44,7 +58,7 @@ const handleShutdown = async (signal: string) => {
 
   try {
     // 2. Release Effect resources.
-    await shutdown();
+    await disposeRuntime();
   } catch (error) {
     failed = true;
     console.error('Effect runtime shutdown failed:', error);
@@ -62,3 +76,9 @@ const handleShutdown = async (signal: string) => {
 
 process.on('SIGTERM', handleShutdown);
 process.on('SIGINT', handleShutdown);
+
+let shutdownPromise: Promise<void> | undefined;
+const disposeRuntime = () => {
+  shutdownPromise ??= shutdown();
+  return shutdownPromise;
+};
