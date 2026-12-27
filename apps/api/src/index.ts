@@ -1,7 +1,7 @@
 import { app } from './app';
 import { shutdown } from '@neptune/bootstrap';
 
-const port = Number(process.env.PORT ?? 3001);
+const port = Number(process.env.PORT ?? 3001000);
 
 const server = app.listen(port, () => {
   console.log(`@neptune/api listening on http://localhost:${port}`);
@@ -9,6 +9,7 @@ const server = app.listen(port, () => {
 
 server.on('error', error => {
   console.error('HTTP server error:', error);
+  process.exitCode = 1;
 });
 
 let shuttingDown = false;
