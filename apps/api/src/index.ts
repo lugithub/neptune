@@ -1,6 +1,12 @@
 import { app } from './app';
 import { shutdown } from '@neptune/bootstrap';
 
+let shutdownPromise: Promise<void> | undefined;
+const disposeRuntime = () => {
+  shutdownPromise ??= shutdown();
+  return shutdownPromise;
+};
+
 const port = Number(process.env.PORT ?? 3001);
 
 const server = app.listen(port, () => {
@@ -12,10 +18,12 @@ server.on('listening', () => {
   serverStarted = true;
 });
 
+let shuttingDown = false;
 server.on('error', async error => {
   console.error('HTTP server error:', error);
 
-  if (!serverStarted) {
+  if (!serverStarted && !shuttingDown) {
+    shuttingDown = true;
     process.exitCode = 1;
 
     try {
@@ -25,8 +33,6 @@ server.on('error', async error => {
     }
   }
 });
-
-let shuttingDown = false;
 
 const handleShutdown = async (signal: string) => {
   if (shuttingDown) return;
@@ -76,9 +82,3 @@ const handleShutdown = async (signal: string) => {
 
 process.on('SIGTERM', handleShutdown);
 process.on('SIGINT', handleShutdown);
-
-let shutdownPromise: Promise<void> | undefined;
-const disposeRuntime = () => {
-  shutdownPromise ??= shutdown();
-  return shutdownPromise;
-};
