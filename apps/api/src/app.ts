@@ -7,7 +7,6 @@ import { errorMiddleware } from './errorMiddleware';
 
 export const app: Express = express();
 app.use(express.json());
-app.use(errorMiddleware);
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
@@ -27,3 +26,5 @@ app.post('/order', async (req, res, next) => {
   );
   res.status(201).json(order);
 });
+
+app.use(errorMiddleware);

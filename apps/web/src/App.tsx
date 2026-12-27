@@ -31,7 +31,7 @@ export function App() {
       const data = (await res.json()) as Order;
       setOrder(data);
     } else {
-      console.error(res);
+      console.error(await res.json());
     }
   };
 
