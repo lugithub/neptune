@@ -21,7 +21,7 @@
     "@neptune/application": "workspace:*",
     "@neptune/domain": "workspace:*",
     "@neptune/infrastructure": "workspace:*",
-    "effect": "^4.2.0"
+    "effect": "^4.2.2"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

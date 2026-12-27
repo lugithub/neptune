@@ -20,7 +20,7 @@
   "dependencies": {
     "@neptune/core": "workspace:*",
     "@neptune/domain": "workspace:*",
-    "effect": "^4.2.0",
+    "effect": "^4.2.2",
     "postgres": "^4.3.0"
   },
   "devDependencies": {
