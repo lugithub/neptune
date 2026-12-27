@@ -10,8 +10,6 @@ export const errorMiddleware: ErrorRequestHandler = (
 
   if (result.status >= 500) {
     console.error('Unexpected server error:', error);
-  } else if (result.status >= 400) {
-    console.error('expected server error:', error);
   }
 
   res.status(result.status).json(result.body);
